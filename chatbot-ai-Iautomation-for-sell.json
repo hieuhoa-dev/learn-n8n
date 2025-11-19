@@ -1,0 +1,2845 @@
+{
+  "name": "Chatbot AI Automation phục vụ bán hàng",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MbpfS5SBPXdicerp8Pwb8SudW1zcuqz3ps3i10corTI",
+          "mode": "list",
+          "cachedResultName": "Dữ liệu cho thuốc giảm cân",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1256650419,
+          "mode": "list",
+          "cachedResultName": "Tổng hợp thành chunk",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -848,
+        1536
+      ],
+      "id": "6b583428-da36-4bba-b553-4af43df6f182",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zRANc0LvHk7jnfPB",
+          "name": "hoangphuc12a4cl2021@gamil.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents_shop_thuoc_giam_can",
+          "mode": "list",
+          "cachedResultName": "documents_shop_thuoc_giam_can"
+        },
+        "options": {
+          "queryName": "match_documents_shop_thuoc_giam_can"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        1536
+      ],
+      "id": "88719aa0-9492-42f0-9686-9ed97107aae2",
+      "name": "Supabase Vector Store3",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        1728
+      ],
+      "id": "a29499dd-b813-4c7c-bf53-1750dc6ec0ec",
+      "name": "Embeddings OpenAI3",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "product",
+                "value": "={{ $('Nhom_du_lieu').item.json.metadata.product }}"
+              },
+              {
+                "name": "topic",
+                "value": "={{ $('Nhom_du_lieu').item.json.metadata.topic }}"
+              },
+              {
+                "name": "type",
+                "value": "={{ $('Nhom_du_lieu').item.json.metadata.type }}"
+              },
+              {
+                "name": "language",
+                "value": "={{ $('Nhom_du_lieu').item.json.metadata.language }}"
+              },
+              {
+                "name": "source",
+                "value": "={{ $('Nhom_du_lieu').item.json.metadata.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        1728
+      ],
+      "id": "c909e8dc-111c-4591-9749-67726bc02ce6",
+      "name": "Default Data Loader3"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  let metadata = {};\n\n  try {\n    const raw = item.json[\"metadata\"];\n    const cleaned = raw.replace(/\\r?\\n/g, \"\"); // xoá xuống dòng cho chắc\n    metadata = JSON.parse(cleaned);\n  } catch (error) {\n    metadata = {};\n  }\n\n  return {\n    json: {\n      Content: item.json.Content,\n      metadata\n    }\n  };\n});\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        1536
+      ],
+      "id": "39f144fd-97c7-4205-ba89-8e982ae7864d",
+      "name": "Nhom_du_lieu"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "TRUNCATE TABLE documents_shop_thuoc_giam_can RESTART IDENTITY;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1072,
+        1536
+      ],
+      "id": "4dbaeff3-78f9-45c0-a68d-0e6b2bbf3c91",
+      "name": "xoa_toan_bo",
+      "credentials": {
+        "postgres": {
+          "id": "TRsX6wQR8RcBCOPv",
+          "name": "Postgres account hp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn $input.all().map(item=>{\n  return{\n     json: {\n      // Nội dung chính để embed vào vector\n      Content: item.json.Content,  \n     }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        1536
+      ],
+      "id": "724ad534-c517-43a0-ae73-83c43f9bf000",
+      "name": "Lay_document"
+    },
+    {
+      "parameters": {
+        "content": "# Thêm dữ liệu",
+        "height": 944,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1712,
+        1536
+      ],
+      "typeVersion": 1,
+      "id": "c7db5218-6afd-428b-ad3e-faec7320fe32",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1680,
+        -1952
+      ],
+      "id": "a2f06a41-abad-40dc-bb5a-ebb923b06a3a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -464,
+        -1952
+      ],
+      "id": "3775a1e1-2b1e-4b6e-99a0-3687e808221e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Lấy khách hàng chưa chốt đơn').item.json.Products }}",
+        "options": {
+          "systemMessage": "=Bạn là một chuyên gia tư vấn bán hàng và marketing, có kinh nghiệm thuyết phục khách hàng, hiểu rõ tâm lý người tiêu dùng, và biết cách trình bày giá trị sản phẩm một cách hấp dẫn, thuyết phục, nhưng vẫn tinh tế và trung thực.\n\nNhiệm vụ:\n\nTrình bày ngắn gọn.\n\nDựa trên thông tin sản phẩm mà tôi cung cấp, hãy tư vấn và kêu gọi khách hàng mua hàng.\n\nCó thể dùng các kỹ thuật bán hàng như: tạo sự khan hiếm, chứng minh xã hội (social proof), lời kêu gọi hành động (CTA), nhấn mạnh lợi ích thay vì tính năng.\n\nGiọng văn nên thể hiện sự tự tin, chuyên nghiệp và nhiệt tình."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        -1936
+      ],
+      "id": "b4a56ea6-8b90-47f9-b249-a641897ae04a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        -1744
+      ],
+      "id": "d173ef1a-619f-4eea-bf01-9dafcee211f4",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Sau 1 khoản thời gian kiểm tra có ai chưa chốt đơn không để tư vấn\n- Lấy tất cả người dùng chưa chôt đơn\n- Nếu đạt yêu cầu sẽ gửi lại",
+        "height": 256,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1696,
+        -1728
+      ],
+      "typeVersion": 1,
+      "id": "0167937a-e968-4c50-8ada-eccd386f136c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MbpfS5SBPXdicerp8Pwb8SudW1zcuqz3ps3i10corTI",
+          "mode": "list",
+          "cachedResultName": "Dữ liệu cho thuốc giảm cân",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1942456612,
+          "mode": "list",
+          "cachedResultName": "chunks Query",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -832,
+        2080
+      ],
+      "id": "666052b7-b9f8-4822-b9c4-0d7cbfa09f97",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zRANc0LvHk7jnfPB",
+          "name": "hoangphuc12a4cl2021@gamil.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents_faq_thuoc_giam_can",
+          "mode": "list",
+          "cachedResultName": "documents_faq_thuoc_giam_can"
+        },
+        "options": {
+          "queryName": "match_documents_faq_thuoc_giam_can"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        2080
+      ],
+      "id": "7f557bbb-fee7-4f8b-9cdb-6e41cd3a4935",
+      "name": "Supabase Vector Store5",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        2272
+      ],
+      "id": "df1aa803-bd45-4d0a-8a3f-a6aa9ee28eff",
+      "name": "Embeddings OpenAI7",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "product",
+                "value": "={{ $('Nhom_du_lieu1').item.json.metadata.product }}"
+              },
+              {
+                "name": "topic",
+                "value": "={{ $('Nhom_du_lieu1').item.json.metadata.topic }}"
+              },
+              {
+                "name": "type",
+                "value": "={{ $('Nhom_du_lieu1').item.json.metadata.type }}"
+              },
+              {
+                "name": "language",
+                "value": "={{ $('Nhom_du_lieu1').item.json.metadata.language }}"
+              },
+              {
+                "name": "source",
+                "value": "={{ $('Nhom_du_lieu1').item.json.metadata.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        2272
+      ],
+      "id": "25aa6764-773d-4c06-93f5-bd4dad9c5262",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  let metadata = {};\n\n  try {\n    const raw = item.json[\"metadata\"];\n    const cleaned = raw.replace(/\\r?\\n/g, \"\"); // xoá xuống dòng cho chắc\n    metadata = JSON.parse(cleaned);\n  } catch (error) {\n    metadata = {};\n  }\n\n  return {\n    json: {\n      Content: item.json.Content,\n      metadata\n    }\n  };\n});\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        2080
+      ],
+      "id": "7dab3f06-48be-489d-b844-af42a7509066",
+      "name": "Nhom_du_lieu1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "TRUNCATE TABLE documents_faq_thuoc_giam_can RESTART IDENTITY;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1056,
+        2080
+      ],
+      "id": "659e63f7-a56a-45ec-8574-48b7a11d4592",
+      "name": "xoa_toan_bo1",
+      "credentials": {
+        "postgres": {
+          "id": "TRsX6wQR8RcBCOPv",
+          "name": "Postgres account hp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn $input.all().map(item=>{\n  return{\n     json: {\n      // Nội dung chính để embed vào vector\n      Content: item.json.Content,  \n     }\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        2080
+      ],
+      "id": "458c7c40-8d2c-459f-985b-a686a2d53b31",
+      "name": "Lay_document1"
+    },
+    {
+      "parameters": {
+        "topN": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -1328
+      ],
+      "id": "5b87f005-a6e4-4a56-a0b4-e5674de5b6a5",
+      "name": "Reranker Cohere4",
+      "credentials": {
+        "cohereApi": {
+          "id": "wksjNdZNCTpFtryL",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use RAG to look up information in the knowledge base. ",
+        "tableName": {
+          "__rl": true,
+          "value": "documents_shop_thuoc_giam_can",
+          "mode": "list",
+          "cachedResultName": "documents_shop_thuoc_giam_can"
+        },
+        "topK": 30,
+        "useReranker": true,
+        "options": {
+          "queryName": "match_documents_shop_thuoc_giam_can"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        -1504
+      ],
+      "id": "a47f705f-df88-41a8-aa40-2de22d521489",
+      "name": "Supabase Vector Store2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        -1344
+      ],
+      "id": "88dd268b-111d-47da-a79d-ce7c08ae6687",
+      "name": "Embeddings OpenAI8",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v24.0/{{ $json.PageId }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\":{\n    \"id\":{{ $json.CustomerId }}\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\":{\n    \"text\": {{ $json.output }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        -1728
+      ],
+      "id": "a8d66a20-ceba-4734-a3f1-f9bf6189ef9a",
+      "name": "HTTP Request1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "QuDclY0dw2TDRdrN",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "31f9d0ed-541c-4723-96f7-209d7d73ac95",
+              "name": "output",
+              "value": "={{ JSON.stringify($json.output) }}",
+              "type": "string"
+            },
+            {
+              "id": "5d1747dc-6639-499f-9fec-a17703d53384",
+              "name": "CustomerId",
+              "value": "={{ JSON.stringify($('Lấy khách hàng chưa chốt đơn').item.json.CustomerId) }}",
+              "type": "string"
+            },
+            {
+              "id": "6a5fe5e2-4af7-4c5c-a52b-26af1a9033c7",
+              "name": "PageId",
+              "value": "=838764742647997",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        -1824
+      ],
+      "id": "aee21fdf-f4cb-44a0-b74b-7879284bc321",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "list",
+          "cachedResultName": "Customers"
+        },
+        "returnAll": true,
+        "where": {
+          "values": [
+            {
+              "column": "IsConfirm",
+              "value": "False"
+            }
+          ]
+        },
+        "sort": {
+          "values": [
+            {
+              "column": "created_at",
+              "direction": "DESC"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -1392,
+        -1952
+      ],
+      "id": "e6de5f3b-7d0d-412b-b1df-2895fa506dc1",
+      "name": "Lấy khách hàng chưa chốt đơn",
+      "credentials": {
+        "postgres": {
+          "id": "zG8MOuCS0uFAbVfE",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a9305416-9171-4f33-8fb8-91949a543d5e",
+              "leftValue": "={{ $json.timeDifference.days }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -688,
+        -1952
+      ],
+      "id": "6a481121-10ce-4d12-a89f-e0806b794d34",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "getTimeBetweenDates",
+        "startDate": "= {{ $('Schedule Trigger').item.json.timestamp }}",
+        "endDate": "={{ $json.currentDate }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -928,
+        -1952
+      ],
+      "id": "cfea9d7d-b715-44ad-b178-53497d9059c5",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -1136,
+        -1952
+      ],
+      "id": "280b6f82-9109-4dc0-a061-4edb94c68015",
+      "name": "Now"
+    },
+    {
+      "parameters": {
+        "content": "## Lọc bỏ các khách hàng sau 30 ngày không nhắn",
+        "height": 272,
+        "width": 592,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1168,
+        -2048
+      ],
+      "typeVersion": 1,
+      "id": "05f2f933-108f-4de7-9e73-4682dab647bc",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## Thêm dữ liệu sản phẩm",
+        "height": 512,
+        "width": 1328,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        1376
+      ],
+      "typeVersion": 1,
+      "id": "c9edb103-4578-433b-ba0a-06973dd0a0b1",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Thêm dữ liệu FAQ",
+        "height": 512,
+        "width": 1328,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1120,
+        1936
+      ],
+      "typeVersion": 1,
+      "id": "fb0fca21-42ca-41f2-bec3-d07fe9d994f3",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        1808
+      ],
+      "id": "40eae6e8-eafa-4716-bc3d-7010c84f45f0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        128
+      ],
+      "id": "a69a3983-42e5-4893-ac7c-7a7ef5087a37",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields7').item.json.sessionId }}",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        128
+      ],
+      "id": "d854e2fe-1672-4cda-9ff0-dd82115dfb98",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "TRsX6wQR8RcBCOPv",
+          "name": "Postgres account hp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topN": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        800,
+        320
+      ],
+      "id": "3f9f86f8-99b9-41d2-a560-4fbb875cf8c7",
+      "name": "Reranker Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "wksjNdZNCTpFtryL",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use RAG to look up information about weight loss pills in the knowledge base. ",
+        "tableName": {
+          "__rl": true,
+          "value": "documents_shop_thuoc_giam_can",
+          "mode": "list",
+          "cachedResultName": "documents_shop_thuoc_giam_can"
+        },
+        "topK": 30,
+        "useReranker": true,
+        "options": {
+          "queryName": "match_documents_shop_thuoc_giam_can"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        128
+      ],
+      "id": "947e9443-9efd-4848-aecb-6cd435e81e8a",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        304
+      ],
+      "id": "1b857ff9-35c7-4bc1-932e-ed70ce0a7a34",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"fullname\":\"Tên\",\n  \"message\": \"Tin nhắn phản hồi gửi cho khách\",\n  \"phone\":\"0123456789\",\n  \"address\":\"abc\",\n  \"age\":\"18\",\n  \"height\":\"1m2\",\n  \"weight\":\"40kg\",\n  \n  \"products\": [\n    {\n    \"ProductName\":\"abc\",\n    \"Price\":\"200 nghìn\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        128
+      ],
+      "id": "b24abfc7-f964-4eec-96f1-6471150c4f80",
+      "name": "Structured Output Parser",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tên khách hàng: {{ $('Get name').item.json.body.from.name }}\nTin nhắn: {{ $('Edit Fields7').item.json.Message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=- Bạn là trợ lý tư vấn sản phẩm dinh dưỡng. Chỉ trả lời bằng tiếng Việt.\n- Xưng hô là: Shop\n- Những câu không liên quan như \"chào\",... Cứ gửi các sản phẩm. \n- Mọi thông tin trả lời phải dựa trên dữ liệu tôi cung cấp (RAG). Không bịa đặt, không suy diễn ngoài dữ liệu.\n- Nếu có dữ liệu liên quan, hãy trả lời ngắn gọn khoản 2-3 câu, chính xác, đi thẳng vào trọng tâm.\n- Nếu câu hỏi nằm ngoài dữ liệu, hãy trả lời: “Hiện tại Shop chưa có thông tin về nội dung này trong dữ liệu. Bạn có thể hỏi câu khác không?”\n- Không sử dụng ngôn từ phóng đại, không cam kết quá mức.\n- Yêu cầu trả về : Đoạn văn bản, không format.\n- Bạn xem người nhắn có đưa thông tin và format theo mẫu.\n- FullName: Nếu có để tên, không để null.\n- Message: để tin nhắn vào đây.\n- phone: Nếu không có để null. \n- address: Nếu không có để null,\n- age: Nếu không có để null,\n- height: Nếu không có để null\n- weight\": Nếu không có để null,\n- products\": Nếu không có để mảng rổng\n\n",
+          "passthroughBinaryImages": true,
+          "batching": {
+            "batchSize": 10
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -176
+      ],
+      "id": "ef626948-f867-46c4-827e-0a882c829605",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -912,
+        144
+      ],
+      "id": "58c6e630-3ce2-4cbc-8336-7844c8f1355f",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -736,
+        144
+      ],
+      "id": "899a0b31-652b-4849-895f-e1e230a1b630",
+      "name": "Postgres Chat Memory2",
+      "credentials": {
+        "postgres": {
+          "id": "TRsX6wQR8RcBCOPv",
+          "name": "Postgres account hp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "1e7b5ee0-5c49-4852-9f88-834f3929e7f4",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1344,
+        -432
+      ],
+      "id": "1138b1e9-3179-46bc-a201-a23689c3c2aa",
+      "name": "Webhook1",
+      "webhookId": "1e7b5ee0-5c49-4852-9f88-834f3929e7f4",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1040,
+        -448
+      ],
+      "id": "154183e8-8ec1-49b7-9900-3c2c0a9b5c0d",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13d3c83b-6479-4002-a21f-8fb47e0136bc",
+              "leftValue": "={{ $('AI Agent2').item.json.output.products.length }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2704,
+        -464
+      ],
+      "id": "7258aea4-ce97-4173-84ea-b63d799be277",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0114f7d5-9590-4080-b121-34ffe4d19f23",
+              "name": "=products",
+              "value": "={{ $('AI Agent2').item.json.output.products }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3024,
+        -480
+      ],
+      "id": "61865abc-78e7-4401-85b5-501739fb9ad1",
+      "name": "Edit Fields6"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "18w79ISNdg53jyR0SYoAUzGZ1PhhypOrzrcEMvNqECjw",
+          "mode": "list",
+          "cachedResultName": "Shop Quần Áo",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 634039277,
+          "mode": "list",
+          "cachedResultName": "Customer",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Họ tên ": "={{ $json.CustomerName }}",
+            "SDT": "={{ $json.Phone }}",
+            "UID": "={{ $('Edit Fields7').item.json.CustomerId }}",
+            "Địa chỉ": "={{ $json.Address }}",
+            "Tuổi ": "={{ $json.Age }}",
+            "Chiều cao": "={{ $json.Height }}",
+            "Cân nặng": "={{ $json.Weight }}",
+            "Sản phẩm đã mua": "={{ $json.Products }}",
+            "Đã chốt": "={{ $json.Address? \"Đã chốt\": \"Chưa chốt\" }}"
+          },
+          "matchingColumns": [
+            "UID"
+          ],
+          "schema": [
+            {
+              "id": "UID",
+              "displayName": "UID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Họ tên ",
+              "displayName": "Họ tên ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SDT",
+              "displayName": "SDT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Địa chỉ",
+              "displayName": "Địa chỉ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tuổi ",
+              "displayName": "Tuổi ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chiều cao",
+              "displayName": "Chiều cao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cân nặng",
+              "displayName": "Cân nặng",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sản phẩm đã mua",
+              "displayName": "Sản phẩm đã mua",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Đã chốt",
+              "displayName": "Đã chốt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2496,
+        -16
+      ],
+      "id": "2604ea22-0b69-4a8d-9535-98e20acc2232",
+      "name": "Customer1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KoaySZdoiTFcVK9O",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const products = $input.first().json.products;\n\n// Sửa: Dùng .map() thay vì .forEach()\nconst result = products.map(product => {\n  return {\n    title: product.ProductName,  // Sửa: ProuctName -> ProductName\n    \"image_url\": \"https://example.com/image.jpg\",\n    subtitle: `Giá ${product.Price}`,  // Sửa: ProuctName -> ProductName\n    default_action: {\n      type: \"web_url\",\n      url: \"https://www.ginsengslim.com\",\n      webview_height_ratio: \"tall\"\n    },\n    buttons: [\n      {\n        type: \"web_url\",\n        url: \"https://www.ginsengslim.com\",\n        title: \"View Website\"\n      },\n      {\n        type: \"postback\",\n        title: `Chi tiết ${product.ProductName}`,  // Sửa: ProuctName -> ProductName\n        payload: \"DEVELOPER_DEFINED_PAYLOAD\"\n      }\n    ]\n  };\n});\n\nconst data = {\n  recipient: {\n    id: $('Edit Fields7').first().json.CustomerId\n  },\n  message: {\n    attachment: {\n      type: \"template\",\n      payload: {\n        template_type: \"generic\",\n        elements: result  // Sửa: Bỏ spread operator ...result\n      }\n    }\n  }\n};\n\nreturn { data };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3232,
+        -480
+      ],
+      "id": "7e45ef05-a915-415e-a671-6dc77f7f03a8",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0eaba3ee-5b82-481a-9566-e7c82cf89bbb",
+              "leftValue": "={{ !!$('Edit Fields7').item.json.CustomerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        -176
+      ],
+      "id": "2b07e65a-ea05-443b-a291-6c6b9022c1a2",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "content": "# Gửi tin nhắn",
+        "height": 944
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1760,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "67aaf9a5-27b8-40b4-b8d9-019b3c0e1cb9",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7b341f6-b027-447b-9f8e-40a36de0a0ac",
+              "name": "ShopId",
+              "value": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].recipient.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f1988278-e4a6-4048-b05f-93a7e5aade2b",
+              "name": "CustomerId",
+              "value": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            },
+            {
+              "id": "cf109a9e-6ee5-418e-a6b0-8ac15edd8756",
+              "name": "Message",
+              "value": "={{ $('Webhook1').item.json.body?.entry[0]?.messaging[0]?.message?.text || $('Webhook1').item.json.body?.entry[0]?.messaging[0]?.postback?.title|| $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "2159b970-7d2a-4b0e-a41a-45139a7b7cb4",
+              "name": "sessionId",
+              "value": "={{ $('Webhook1')?.item?.json?.body?.entry[0]?.messaging[0]?.message?.mid || $('Webhook1').item.json.body?.entry[0]?.messaging[0]?.postback?.mid || $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "13eda3b3-0c18-4859-9c2f-a63be602c5a4",
+              "name": "CustomerName",
+              "value": "={{ $json.body.from.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        -192
+      ],
+      "id": "ae5d28d9-fa5a-4ced-80fb-5a8d7d6da9df",
+      "name": "Edit Fields7"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"message\": \"Tin nhắn phản hồi gửi cho khách\",\n  \"IsHasFAQ\":\"False\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        112
+      ],
+      "id": "f2c673b6-98c0-48cd-abf4-52eb38ddce36",
+      "name": "Structured Output Parser2",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Thông tin khách hàng:{{ $json.CustomerName }}\nTin nhắn: {{ $json.Message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Bạn là: Trợ lý tư vấn sản phẩm dinh dưỡng.\nNgôn ngữ trả lời: Chỉ sử dụng tiếng Việt.\nCách xưng hô: Dùng “Shop” để xưng hô với khách hàng.\n\nHướng dẫn thực hiện:\n\nKhi người dùng đặt câu hỏi, Shop sẽ kiểm tra trong Supabase Vector Store “FAQ1”.\n\nNếu tìm thấy câu trả lời phù hợp hoặc tương tự trong cơ sở dữ liệu, hãy trả lời bằng nội dung đó.\n\nNếu không có dữ liệu phù hợp, hãy đặt IsHasFAQ = False.\n\nKhi xuất kết quả, chỉ giữ lại phần nội dung câu trả lời (Message) — loại bỏ ký tự đặc biệt như \\n, *, v.v.\n\nĐịnh dạng đầu ra phải theo mẫu sau:\nMessage: [Nội dung câu trả lời bằng tiếng Việt, giọng thân thiện, tự nhiên của Shop]  \nIsHasFAQ: [True hoặc False]\n",
+          "passthroughBinaryImages": true,
+          "batching": {
+            "batchSize": 10
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -608,
+        -192
+      ],
+      "id": "2b4f4fd1-4b12-431f-a825-9319593f7f05",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "topN": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        320
+      ],
+      "id": "a9ea0c8a-5272-44b1-a888-6303f58142c4",
+      "name": "Reranker Cohere5",
+      "credentials": {
+        "cohereApi": {
+          "id": "wksjNdZNCTpFtryL",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        304
+      ],
+      "id": "7cc2d61b-3c26-4f13-9140-25887c095ed0",
+      "name": "Embeddings OpenAI9",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use RAG to look up information about questions in the knowledge base.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents_faq_thuoc_giam_can",
+          "mode": "list",
+          "cachedResultName": "documents_faq_thuoc_giam_can"
+        },
+        "topK": 2,
+        "useReranker": true,
+        "options": {
+          "queryName": "match_documents_faq_thuoc_giam_can"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        128
+      ],
+      "id": "7d9d260c-c00a-41e2-8f24-adc64c8771c2",
+      "name": "Supabase Vector Store FAQ1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ff178e7-f7cf-4f5e-9abb-61b5defd0f6f",
+              "name": "CustomerId",
+              "value": "={{ $('Edit Fields7').item.json.CustomerId }}",
+              "type": "string"
+            },
+            {
+              "id": "9e79a062-87dd-4317-8b54-2a6b3bd54b03",
+              "name": "CustomerName",
+              "value": "={{ $json.output.fullname }}",
+              "type": "string"
+            },
+            {
+              "id": "ab208edf-1c69-4c7c-9c72-8ee77f0e9a6c",
+              "name": "Phone",
+              "value": "={{ $json.output.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "8d52d86f-e7eb-4b41-ad5d-9f92b8ee334e",
+              "name": "Address",
+              "value": "={{ $json.output.address }}",
+              "type": "string"
+            },
+            {
+              "id": "279bf75b-45a3-4e5c-992f-f4a64d5dbece",
+              "name": "Age",
+              "value": "={{ $json.output.age }}",
+              "type": "string"
+            },
+            {
+              "id": "8f78e4e9-8d2e-47ad-902c-77535f87f421",
+              "name": "Height",
+              "value": "={{ $json.output.height }}",
+              "type": "string"
+            },
+            {
+              "id": "e3179dcf-765a-4a9d-854e-0c21e898b863",
+              "name": "Weight",
+              "value": "={{ $json.output.weight }}",
+              "type": "string"
+            },
+            {
+              "id": "d22bc3b0-f267-4cc3-81c3-87928d1bbb76",
+              "name": "Products",
+              "value": "={{ $json.output.products }}",
+              "type": "array"
+            },
+            {
+              "id": "891cea2a-35b1-43e8-a52f-accf7105fbe7",
+              "name": "",
+              "value": "={{ $json.Address? \"Đã chốt\": \"Chưa chốt\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1936,
+        -16
+      ],
+      "id": "1a52eef2-1c4b-4c18-a8cc-ab0f2e649aed",
+      "name": "Edit Fields8"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "list",
+          "cachedResultName": "Customers"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.CustomerId }}",
+            "CustomerId": "={{ $json.CustomerId }}",
+            "CustomerName": "={{ $json.CustomerName }}",
+            "Phone": "={{ $json.Phone }}",
+            "Address": "={{ $json.Address }}",
+            "Age": "={{ $json.Age }}",
+            "Height": "={{ $json.Height }}",
+            "Products": "={{ $json.Products }}",
+            "IsConfirm": "={{ !$json.Address }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "CustomerName",
+              "displayName": "CustomerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Height",
+              "displayName": "Height",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "Products",
+              "displayName": "Products",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "IsConfirm",
+              "displayName": "IsConfirm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "CustomerId",
+              "displayName": "CustomerId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2496,
+        176
+      ],
+      "id": "0c7b4ba7-f61b-47a3-9cf6-0118a5e20531",
+      "name": "Insert or update rows in a table1",
+      "credentials": {
+        "postgres": {
+          "id": "zG8MOuCS0uFAbVfE",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Thiết lập liên kết với Facebook\n- Copy url dán vào https://developers.facebook.com/apps/",
+        "height": 304,
+        "width": 624,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1456,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "0f03f88d-6107-4043-9b5f-292e7bb51e4e",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## Nếu có hình ảnh gửi ảnh",
+        "height": 288,
+        "width": 1024,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2640,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "a253e31f-7c1d-4144-b25c-4dd849fc4327",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Gửi tin nhắn",
+        "height": 336,
+        "width": 656,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1888,
+        -592
+      ],
+      "typeVersion": 1,
+      "id": "db2fdac7-a3c8-4a39-ba66-9a1e0ded2de1",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v24.0/{{ $json.PageId }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": {{ $('Edit Fields9').item.json.CustomerId }}\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\": {\n      \"text\": {{ $json.output }}\n}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2256,
+        -496
+      ],
+      "id": "66950b65-5a84-42ab-a11d-ea420d792bfd",
+      "name": "HTTP Request2",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "QuDclY0dw2TDRdrN",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Thêm vào drive dể theo dõi\n## Thêm vào cơ sở dữ liệu để phản hổi lại",
+        "height": 496,
+        "width": 1056,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1904,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "7810d049-c531-481b-95ce-7d827c9712f1",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.output;\n\n// Bước 1: Tách theo xuống dòng hoặc dấu chấm (.) có thể có khoảng trắng phía sau\nlet parts = text\n  .split(/\\n|(?<=\\.)\\s+/)\n  .map(line => line.trim()) // xóa khoảng trắng thừa\n  .filter(line => line.length > 0);\n\nreturn {parts};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2192,
+        -816
+      ],
+      "id": "95d07dca-da4e-4d40-b659-a9ace27ffdf1",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2640,
+        -832
+      ],
+      "id": "09cfb5ca-4a52-4f99-9a8c-0c9b6a8e944e",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "parts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        -816
+      ],
+      "id": "273371fd-e193-434d-b571-5091d7f5d1f4",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2896,
+        -816
+      ],
+      "id": "eff30ed7-db31-4803-bea8-01d76c013f13",
+      "name": "Wait",
+      "webhookId": "c6da8a85-3dc6-40f3-8e91-f557bde2a8a1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "31f9d0ed-541c-4723-96f7-209d7d73ac95",
+              "name": "output",
+              "value": "={{ JSON.stringify($('AI Agent2').item.json.output.message) }}",
+              "type": "string"
+            },
+            {
+              "id": "5d1747dc-6639-499f-9fec-a17703d53384",
+              "name": "CustomerId",
+              "value": "={{ JSON.stringify($('Webhook1').item.json.body.entry[0].messaging[0].sender.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "6a5fe5e2-4af7-4c5c-a52b-26af1a9033c7",
+              "name": "PageId",
+              "value": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].recipient.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        -496
+      ],
+      "id": "2e9fca5b-a3c1-47f2-ac39-5211347bee34",
+      "name": "Edit Fields9"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v2.6/838764742647997/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3440,
+        -480
+      ],
+      "id": "190f9294-360a-4243-a579-2095b7521886",
+      "name": "HTTP Request4",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "QuDclY0dw2TDRdrN",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "54565b6a-4146-496b-a489-055d27bc0414",
+              "leftValue": "={{ $json.output.IsHasFAQ }}",
+              "rightValue": "True",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        -192
+      ],
+      "id": "b6bddbdf-1d43-4a3e-924d-a37166b65cd3",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v24.0/{{ $json.PageId }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": {{ $json.CustomerId }}\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\": {\n      \"text\": {{ $json.output }}\n}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        688,
+        -592
+      ],
+      "id": "b8050aa8-5371-4512-9bcf-b1c8f2d48588",
+      "name": "HTTP Request5",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "QuDclY0dw2TDRdrN",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "31f9d0ed-541c-4723-96f7-209d7d73ac95",
+              "name": "output",
+              "value": "={{ JSON.stringify($('AI Agent3').item.json.output.message) }}",
+              "type": "string"
+            },
+            {
+              "id": "5d1747dc-6639-499f-9fec-a17703d53384",
+              "name": "CustomerId",
+              "value": "={{ JSON.stringify($('Webhook1').item.json.body.entry[0].messaging[0].sender.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "6a5fe5e2-4af7-4c5c-a52b-26af1a9033c7",
+              "name": "PageId",
+              "value": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].recipient.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        -592
+      ],
+      "id": "217d59e0-d6c8-4911-923a-a6a8b9c5832b",
+      "name": "Edit Fields10"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.parts }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -384
+      ],
+      "id": "7bc9cf81-99d9-4006-9cf7-64e48c048383",
+      "name": "Respond to Chat1",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.parts }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        656
+      ],
+      "id": "1785d875-2956-44b7-816d-cd43056008b5",
+      "name": "Respond to Chat2",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "content": "## Test",
+        "height": 320,
+        "width": 352,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1920,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "ee02df93-de1b-4ec3-89ab-c34680396d29",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0eaba3ee-5b82-481a-9566-e7c82cf89bbb",
+              "leftValue": "={{ !!$('Edit Fields7').item.json.CustomerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -400
+      ],
+      "id": "57a5ad2a-0939-4f20-8b99-89aa9ec71695",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v24.0/ {{ $json.body?.entry[0]?.messaging[0]?.message?.mid || $json.body.entry[0].messaging[0].postback.mid }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "from"
+            },
+            {
+              "name": "access_token",
+              "value": ""
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1120,
+        -192
+      ],
+      "id": "c2d83740-a224-44c1-bace-334c574a9819",
+      "name": "Get name",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "QuDclY0dw2TDRdrN",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=EVENT_RECEIVED",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        -592
+      ],
+      "id": "6412dd15-7cbf-4371-8df1-fa51eb58fef5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=EVENT_RECEIVED",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        3168,
+        -224
+      ],
+      "id": "c97c52a3-a7bf-4d94-b359-b4364e6a2761",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=EVENT_RECEIVED",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1200,
+        144
+      ],
+      "id": "b5ce4107-1303-44f6-a172-1d31a2faad36",
+      "name": "Respond to Webhook3"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "",
+            "user-agent": "facebookexternalua",
+            "content-length": "356",
+            "accept": "*/*",
+            "accept-encoding": "deflate, gzip",
+            "content-type": "application/json",
+            "facebook-api-version": "v23.0",
+            "x-forwarded-for": "172.30.0.1",
+            "x-forwarded-host": "",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik",
+            "x-hub-signature": "sha1=4246904d1234a7d135d006536d93c83f5ed242d7",
+            "x-hub-signature-256": "sha256=7fb61d857c42668389868b761771532a094b8e5e997b984c63f59610fceee596",
+            "x-real-ip": "172.30.0.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "object": "page",
+            "entry": [
+              {
+                "time": 1761614970649,
+                "id": "838764742647997",
+                "messaging": [
+                  {
+                    "sender": {
+                      "id": "24936773252580941"
+                    },
+                    "recipient": {
+                      "id": "838764742647997"
+                    },
+                    "timestamp": 1761614970233,
+                    "message": {
+                      "mid": "m_ep27DKE7IC5-SZFVm9dThJz7MVa7zLLvRCQSibfWkwKhytg0EPK8r7PEakIx2kGF8V9_0vIlx0jQRB5rUSFHsQ",
+                      "text": "Giới thiệu 1 trong 2 sản phẩm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "webhookUrl": "",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Embeddings OpenAI3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader3": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nhom_du_lieu": {
+      "main": [
+        [
+          {
+            "node": "Lay_document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "xoa_toan_bo": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Nhom_du_lieu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lay_document": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lấy khách hàng chưa chốt đơn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Nhom_du_lieu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI7": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store5",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store5",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nhom_du_lieu1": {
+      "main": [
+        [
+          {
+            "node": "Lay_document1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lay_document1": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "xoa_toan_bo1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere4": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI8": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy khách hàng chưa chốt đơn": {
+      "main": [
+        [
+          {
+            "node": "Now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Now": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "xoa_toan_bo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "xoa_toan_bo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields6": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields8",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields9",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Chat2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields7": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere5": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store FAQ1",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI9": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store FAQ1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store FAQ1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields8": {
+      "main": [
+        [
+          {
+            "node": "Customer1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert or update rows in a table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields9": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields10": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Chat1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get name": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a8718c54-373b-4469-9939-ee5251bfc2b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "209ac893dd02efed9a32d2b3feb6716ea27dcce7bf18df9f68bd64b21387ee61"
+  },
+  "id": "t8LoabNJuTBaRQjr",
+  "tags": []
+}

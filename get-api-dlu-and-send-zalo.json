@@ -1,0 +1,969 @@
+{
+  "name": "Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "Tóm tắt lịch trình, trong khoảng 1-2 câu."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        224
+      ],
+      "id": "5037548e-3e28-4c32-ac56-7b5b5500c6e8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c06010d-c8c8-46c4-b70a-874228f12ebf",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId || $json.randomCode || $json.body.message.text}}",
+              "type": "string"
+            },
+            {
+              "id": "12739ad1-a371-4cd6-8ae7-67b6ceb3132f",
+              "name": "message",
+              "value": "={{ $json?.chatInput || $json.body?.message?.text || $('Custom User').item.json.message}}",
+              "type": "string"
+            },
+            {
+              "id": "17ff1539-9354-48f9-953f-7c0b68829302",
+              "name": "SenderId",
+              "value": "={{ $json.body?.message?.from?.id || $('Custom User').item.json.Sender}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "581987a0-20c1-408c-81ff-6f7de02fb681",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        464
+      ],
+      "id": "96924de9-a905-4adc-a442-faee3b5dc03c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bot-api.zapps.me/bot<api>/setWebhook",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": ""
+            },
+            {
+              "name": "secret_token",
+              "value": "mykey-abcyxz"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "479d987d-b378-4eca-8f28-e2e6ff30f0a2",
+      "name": "Set webhook"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        224
+      ],
+      "id": "3536aacd-7fcb-4618-9207-f511ed89481e",
+      "name": "When chat message received",
+      "webhookId": "46ca1369-77d7-4cb0-9d67-88c5c762e2a7"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0caf1bf9-e862-4fb5-9af3-485c4427cf46",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -896,
+        416
+      ],
+      "id": "fbf74372-f988-4bf7-82e1-54a89809fc97",
+      "name": "Webhook",
+      "webhookId": "0caf1bf9-e862-4fb5-9af3-485c4427cf46"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "use RAG to look up information in the knowledge base. ",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 30,
+        "useReranker": true,
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        448
+      ],
+      "id": "dc514d95-b6de-4846-8b32-d8506e2af6a6",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        624
+      ],
+      "id": "f51c9dd4-c7c8-4bd3-8ac5-71678f80a046",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "8NTuNcsFONS8Iqih",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topN": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        560,
+        624
+      ],
+      "id": "70432d63-63d4-40ae-9f83-372ec2895dbd",
+      "name": "Reranker Cohere",
+      "credentials": {
+        "cohereApi": {
+          "id": "wksjNdZNCTpFtryL",
+          "name": "CohereApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Edit Fields').item.json.SenderId }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        544,
+        32
+      ],
+      "id": "20c5b29e-c4d4-477d-928c-3648687b306c",
+      "name": "Send to zalo"
+    },
+    {
+      "parameters": {
+        "content": "## Gửi tóm tắt tin nhắn từ gmail, gửi cho zalo\n## Chat với zalo, phản hồi lại tin nhắn\n## Thông báo lịch học ngày mai",
+        "height": 640,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1360,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "8282a47e-d3f2-403a-a5d0-146a9c6c7d30",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        -528
+      ],
+      "id": "2b6ef841-7009-478c-8c53-faf85ca817da",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://qlgd.dlu.edu.vn/public/DrawingClassStudentSchedules_Mau2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "YearStudy",
+              "value": "2025-2026"
+            },
+            {
+              "name": "TermID",
+              "value": "=HK01"
+            },
+            {
+              "name": "Week",
+              "value": "=31 + {{ Math.floor($json.timeDifference.weeks) }}"
+            },
+            {
+              "name": "ClassStudentID",
+              "value": "CTK46-PM"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        32,
+        -528
+      ],
+      "id": "7545af8f-1b5d-427e-a5bc-63c61acb567b",
+      "name": "Lấy dữ liệu",
+      "retryOnFail": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lấy giá trị từ input\nconst str = $input.first().json.date; \n// Ví dụ: \"Tuần 10: từ ngày 28/07/2025 đến ngày 03/08/2025\"\n\n// Tìm tất cả ngày theo định dạng dd/mm/yyyy\nconst matches = str.match(/\\d{2}\\/\\d{2}\\/\\d{4}/g);\n\nlet result = {};\n\nif (matches && matches.length === 2) {\n  const [startStr, endStr] = matches;\n\n  const [d1, m1, y1] = startStr.split('/').map(Number);\n  const [d2, m2, y2] = endStr.split('/').map(Number);\n\n  // JS Date(year, monthIndex, day)\n  const startDate = new Date(y1, m1 - 1, d1);\n  const endDate = new Date(y2, m2 - 1, d2);\n\n  result = {\n    startDate: startDate.toISOString(), // format ISO (DateTime)\n    endDate: endDate.toISOString()\n  };\n}\n\nreturn { ...result }\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -528
+      ],
+      "id": "9b82fc2f-0fa2-4dbc-83a8-626113693e66",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "getTimeBetweenDates",
+        "startDate": "={{ $json.startDate }}",
+        "endDate": "={{ $('Schedule Trigger').item.json.timestamp }}",
+        "units": [
+          "week"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -528
+      ],
+      "id": "6bceb8a3-cb6a-448f-9c01-8a4687671e35",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "url": "https://qlgd.dlu.edu.vn/public/DrawingClassStudentSchedules_Mau2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "YearStudy",
+              "value": "2025-2026"
+            },
+            {
+              "name": "TermID",
+              "value": "=HK01"
+            },
+            {
+              "name": "Week",
+              "value": "31"
+            },
+            {
+              "name": "ClassStudentID",
+              "value": "CTK46-PM"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -768,
+        -528
+      ],
+      "id": "f7086bad-fc43-4f0e-90d0-b07291123b42",
+      "name": "Lấy dữ liệu1",
+      "retryOnFail": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Node: Parse thời khóa biểu HTML thành JSON\n\n// Lấy dữ liệu HTML từ input\nconst htmlData = $input.all()[0].json.data;\n\n// Hàm làm sạch text, loại bỏ thẻ HTML và whitespace thừa\nfunction cleanText(text) {\n  return text.replace(/<[^>]*>/g, '').replace(/\\r\\n/g, ' ').trim();\n}\n\n// Hàm extract danh sách môn học từ HTML cell\nfunction parseSubjects(html) {\n  const subjects = [];\n  const regex = /<span style=\"color: red;font-weight:bold\">([^<]+)<\\/span>/g;\n  let match;\n\n  while ((match = regex.exec(html)) !== null) {\n    const subjectName = match[1];\n    const start = match.index + match[0].length;\n    const next = html.indexOf('<span style=\"color: red;font-weight:bold\">', start);\n    const end = next === -1 ? html.indexOf('</td>', start) : next;\n    const block = html.slice(start, end);\n\n    const group   = block.match(/- Nhóm: (\\d+)/)?.[1] || '';\n    const cls     = cleanText(block.match(/- Lớp: ([^<]+)/)?.[1] || '');\n    const period  = cleanText(block.match(/- Tiết: ([^<]+)/)?.[1] || '');\n    const room    = cleanText(block.match(/- Phòng: ([^<]+)/)?.[1] || '');\n    const teacher = cleanText(block.match(/- GV: ([^<]+)/)?.[1] || '');\n    const prog    = cleanText(block.match(/- Đã học: ([^<]+)/)?.[1] || '');\n\n    subjects.push({\n      subject: subjectName,\n      group,\n      class: cls,\n      period,\n      room,\n      teacher,\n      progress: prog,\n    });\n  }\n\n  return subjects;\n}\n\n// Extract thông tin tuần và lớp từ header\nconst weekMatch  = htmlData.match(/Tuần (\\d+): từ ngày ([^đ]+) đến ngày ([^<]+)/);\nconst classMatch = htmlData.match(/Thời khóa biểu lớp: ([^<]+)/);\n\nconst weekInfo = {\n  week:      weekMatch?.[1] || '',\n  startDate: weekMatch?.[2]?.trim() || '',\n  endDate:   weekMatch?.[3]?.trim() || '',\n  className: classMatch?.[1] || '',\n};\n\n// Parse schedule theo từng ngày\nconst days     = ['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];\nconst schedule = {};\n\nfor (const day of days) {\n  const re = new RegExp(`<th[^>]*>\\\\s*${day}[^<]*</th>([\\\\s\\\\S]*?)(?=<tr|$)`, 'i');\n  const m  = htmlData.match(re);\n  schedule[day] = m ? parseSubjects(m[1]) : [];\n}\n\n// Danh sách tất cả môn học\nconst subjects = parseSubjects(htmlData);\n\n// Tạo summary\nconst summary = {\n  totalClasses: subjects.length,\n  uniqueSubjects: [...new Set(subjects.map(s => s.subject))],\n  teachers:       [...new Set(subjects.map(s => s.teacher).filter(t => t))],\n  rooms:          [...new Set(subjects.map(s => s.room).filter(r => r))],\n  groups:         [...new Set(subjects.map(s => s.group).filter(g => g))],\n};\n\n// Trả về kết quả\nreturn {\n  schedule,\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -528
+      ],
+      "id": "95852a9f-4d81-43fe-8273-ddc6051d1219",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "date",
+              "cssSelector": "span[style=\"float:left\"]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        -528
+      ],
+      "id": "39eb91f3-cbc2-45d2-b086-485790480262",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "content": "# Lưu dữ liệu hàng tuần vào Datebase\n",
+        "height": 80,
+        "width": 736
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1008,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "1b50aa38-096d-437e-aa31-fbf08a541c19",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "schedule"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        432,
+        -528
+      ],
+      "id": "f012e682-f2da-43da-a798-1e6cda70ce71",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        -528
+      ],
+      "id": "20b6d5af-55c5-42fc-9cbc-01ddf50c943c",
+      "name": "Supabase Vector Store2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3tU2Ke2Lmhhh75kE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        -304
+      ],
+      "id": "0c8b3e20-3aa7-4f7b-8e5d-964213d05c4f",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -320
+      ],
+      "id": "b92fbbee-356c-488a-9416-bb763cacb40e",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "QH4lc9YuUgKnLQh6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -896,
+        624
+      ],
+      "id": "126d8ad3-6722-4c2d-991b-199c8def35da",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bot-api.zapps.me/bot<>/setWebhook",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": ""
+            },
+            {
+              "name": "secret_token",
+              "value": "mykey-abcyxz"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        96,
+        0
+      ],
+      "id": "fe9a1b9b-fe75-4736-83ba-bfa2f3101533",
+      "name": "Set webhooktest"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3fee4fc-be4a-4504-9643-86545c1cb13a",
+              "name": "Sender",
+              "value": "8743a771d7253e7b6734",
+              "type": "string"
+            },
+            {
+              "id": "94551048-5494-4625-a13e-253bed4a049e",
+              "name": "message",
+              "value": "Lịch trình 14/11/2025",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        624
+      ],
+      "id": "9f94fcaa-1a70-4b6d-989a-13a5a960420d",
+      "name": "Custom User"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        176,
+        448
+      ],
+      "id": "3577acc1-ee4e-414d-ae08-e1a79ef2b388",
+      "name": "Date & Time1"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.output }}",
+        "waitUserReply": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        560,
+        240
+      ],
+      "id": "b22dbc08-5d55-457a-b753-1bf1ab578720",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tạo chuỗi random 10 ký tự\nfunction randomString(length = 10) {\n  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';\n  let result = '';\n  for (let i = 0; i < length; i++) {\n    result += chars.charAt(Math.floor(Math.random() * chars.length));\n  }\n  return result;\n}\n\nreturn [\n  {\n    json: {\n      randomCode: randomString(10),\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        624
+      ],
+      "id": "5d5c8c38-d7c6-4eb3-bb13-e70fb461ce20",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b3ce93b-c9cf-47e7-87d1-7e5cdd15e457",
+              "leftValue": "={{ !!$('Edit Fields').item.json.SenderId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        224
+      ],
+      "id": "66fa5c86-93b7-4951-90d7-0e92032a201f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        32,
+        448
+      ],
+      "id": "152380ac-ae7d-411c-9be0-2adece41c4c0",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "zG8MOuCS0uFAbVfE",
+          "name": "Postgres account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reranker Cohere": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lấy dữ liệu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to zalo": {
+      "main": [
+        []
+      ]
+    },
+    "Lấy dữ liệu": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Lấy dữ liệu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lấy dữ liệu1": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Custom User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Custom User": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send to zalo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cd7d697d-9a91-432f-b73c-20bac332794f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "209ac893dd02efed9a32d2b3feb6716ea27dcce7bf18df9f68bd64b21387ee61"
+  },
+  "id": "QVp3h3K6Ajbt1eHp",
+  "tags": []
+}
